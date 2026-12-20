@@ -4,30 +4,28 @@
 
 [![CI](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Ansys Fluent](https://img.shields.io/badge/Ansys%20Fluent-2023%20R1%2B-orange.svg)](#compatibility)
-[![Python](https://img.shields.io/badge/Python-3.10%20--%203.12-green.svg)](#installation--quick-start)
+[![Ansys Fluent](https://img.shields.io/badge/Ansys%20Fluent-2023%20R1%2B-orange.svg)](#compatibility--disclaimer)
+[![Python](https://img.shields.io/badge/Python-3.10--3.12-green.svg)](#installation--quick-start)
 
-A structured, engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD automation, standardization, and verification. Designed around a **"Criteria -> Execution -> Verification"** workflow so AI agents do not just generate scripts fast—they enforce real mesh quality gates, formula-backed boundary layer planning, parallel-safe UDFs, and conservation checks.
+> An engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD automation built around a **"Criteria -> Execution -> Verification"** workflow—covering formula-backed mesh planning, headless quality gates, parallel-safe C UDFs, and automated post-processing.
 
 ---
 
-## Key Features
+## Core Capabilities
 
-- **Formula-Backed Mesh & `y+` Planning (`scripts/mesh_plan.py`)**
-  - Computes Reynolds number, skin-friction correlation (Schlichting / Petukhov), wall shear stress, first-layer height `y1`, boundary-layer thickness, and recommended prism layers with explicit formula citations and recorded assumptions (`mesh_plan.json`).
-- **Version-Agnostic Fluent Headless Mesh Gate (`scripts/fluent_mesh_check.py`)**
-  - Auto-discovers `fluent.exe` via `AWP_ROOT*` environment variables.
-  - Runs headless `/mesh/check` and `/mesh/quality`, enforcing strict gates (`Negative Volumes == 0`, `Min Orthogonal Quality >= 0.10`, `Max Skewness <= 0.90`)—never lowering thresholds to hide bad meshes.
-  - Built-in **ANSYS License Redline** (at most 1 retry on license errors; never modifies ANSYS installation or FlexLM settings) and `--compare` version-to-version quality diffs.
-- **Transcript & Monitor QA Parser + Headless Plotter (`scripts/parse_fluent_qa.py`, `scripts/plot_fluent_monitors.py`)**
-  - Scans `.trn` logs for divergence, floating-point exceptions, reversed flow, and net mass/heat flux balances, computes tail fluctuation statistics on `monitors.out`, and exports high-DPI PNG convergence/monitor plots via Matplotlib's headless `Agg` backend.
-- **Modular Engineering Playbooks (`references/`)**
-  - **Dual-Engine Meshing & Gating**: PyFluent Watertight Geometry (3D Poly-Hexcore + prism BL + Share Topology) + Gmsh (2D/2.5D), multi-domain topology checks, and Fast Pilot `y+` feedback loop.
-  - **PyFluent Automation**: `ansys-fluent-core` session lifecycle (`try/finally`), Watertight meshing-to-solver workflow, and resumable DOE sweeps.
-  - **Post-Processing & Visualization**: `pyfluent-visualization` headless 3D contours/vectors/XY plots, CGNS/CSV/PNG exports for ParaView, and pairing with Ansys's official `ansys/pyfluent-mcp`.
-  - **TUI Journal Batching**: Non-interactive `/file/set-batch-options no yes no` header, autosave, steady/transient templates.
-  - **C UDF Standards**: Macro selection, MPI parallel safety (`#if !RP_HOST`, `begin_c_loop_int`, `PRF_GRSUM1`), multiphase setup self-checks (`sg_mphase`, `mp_n`), and Windows built-in Clang compilation.
-  - **Full-Physics QA Checklists**: Internal/external flow, CHT heat transfer & radiation, multiphase/species/combustion, and rotating machinery/dynamic mesh.
+| Stage | Capabilities | Engineering Gates & Standards | Key Files |
+| :--- | :--- | :--- | :--- |
+| **Mesh & y+ Planning** | Computes Reynolds number, skin friction, first-layer height y1, BL thickness, and prism layer count | Explicit formula citations & recorded assumptions; automatic buffer-layer warning (5 < y+ < 30) | [mesh_plan.py](./ansys-fluent/scripts/mesh_plan.py) |
+| **Headless Mesh Gate** | Auto-discovers local Fluent via `AWP_ROOT`, runs headless mesh checks, and computes version diffs | Strict gates: 0 negative volumes, Min OQ >= 0.10, Max Skewness <= 0.90 (never lowered to mask failures) | [fluent_mesh_check.py](./ansys-fluent/scripts/fluent_mesh_check.py) |
+| **Automated Solving** | PyFluent parametric sweeps, Watertight meshing-to-solver flows, and non-interactive TUI batching | Non-interactive batch header, autosave, and ANSYS license redline (at most 1 retry, never alters install) | [pyfluent-automation.md](./ansys-fluent/references/pyfluent-automation.md) / [tui-journal-batch.md](./ansys-fluent/references/tui-journal-batch.md) |
+| **C UDF Standards** | Macro selection, MPI parallel safety, Windows built-in Clang compilation, and hooking | Enforces host/node isolation, global reductions, and multiphase setup self-checks | [udf-standards.md](./ansys-fluent/references/udf-standards.md) |
+| **Post-Processing QA** | Transcript diagnostics, monitor tail-fluctuation stats, headless PNG plotting, and 3D visualization | 3-factor convergence gate (residuals + monitor stability + mass/energy balance) and CGNS/CSV export | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) |
+
+### Meshing Strategy & Physics Coverage
+
+- **Dual-Engine Meshing**: PyFluent Watertight Geometry (Poly-Hexcore + prism boundary layers + Share Topology) for 3D complex/CHT/rotating models; Gmsh for lightweight 2D/2.5D benchmarks—with Fluent's real import metrics always serving as ground truth.
+- **Multi-Physics QA Checklists**: Internal/external turbulence, conjugate heat transfer & radiation (CHT / S2S / DO), multiphase/species/combustion (VOF / DPM / Eulerian), and rotating/dynamic meshes (MRF / Sliding / Dynamic Mesh).
+- **Fast Pilot y+ Loop**: Run a 30–50 iteration pilot solve after mesh import to verify actual wall y+ distribution before full production runs.
 
 ---
 
@@ -50,7 +48,7 @@ ansys-fluent-skill/
     │   ├── pyfluent-automation.md         # PyFluent (ansys-fluent-core) & DOE guide
     │   ├── postprocessing-visualization.md # PyFluent-Visualization, CGNS export & pyfluent-mcp
     │   ├── tui-journal-batch.md           # Non-interactive TUI .jou batch guide
-    │   ├── udf-standards.md               # C UDF authoring, MPI safety & sg_mphase checks
+    │   ├── udf-standards.md               # C UDF authoring, MPI safety & multiphase checks
     │   └── physics-qa-and-postproc.md     # Multi-physics QA & convergence criteria
     ├── scripts/
     │   ├── mesh_plan.py                   # Formula-backed y+ & boundary-layer planner
@@ -75,59 +73,59 @@ Or click **Code -> Download ZIP** on GitHub.
 
 ### 2. Install into Your AI Agent
 
-- **Antigravity (Global — all workspaces)**:
-  Copy the `ansys-fluent/` folder into `~/.gemini/config/skills/ansys-fluent/`.
-- **Project / Workspace-Specific**:
-  Copy the `ansys-fluent/` folder into `<your-project>/.agents/skills/ansys-fluent/`.
+- **Antigravity (Global — all workspaces)**: copy `ansys-fluent/` to `~/.gemini/config/skills/ansys-fluent/`
+- **Project / Workspace-Specific**: copy `ansys-fluent/` to `<your-project>/.agents/skills/ansys-fluent/`
 
-### 3. Run Helper Scripts & Tests
+### 3. Run Helper Scripts & Unit Tests
 
 ```bash
-# Run unit tests (Python 3.10+ standard library only)
+# 1) Run unit tests (Python 3.10+ standard library only)
 python -m unittest discover -s ansys-fluent/tests -v
 
-# Generate a formula-backed boundary-layer plan
+# 2) Generate a formula-backed boundary-layer plan
 python ansys-fluent/scripts/mesh_plan.py \
   --rho 1.225 --mu 1.7894e-5 --vel 10.0 --length 0.5 --yplus 1.0 --growth 1.2 \
   --flow-type external_flat_plate --out mesh_plan.json
 
-# Run headless Fluent mesh import & quality gate (requires licensed Ansys Fluent)
+# 3) Run headless Fluent mesh import & quality gate (requires licensed Ansys Fluent)
 python ansys-fluent/scripts/fluent_mesh_check.py \
   --mesh path/to/mesh.msh.h5 --dim 3ddp --nproc 2 --out mesh_check.json
 
-# Parse Fluent transcript & monitor convergence
-python ansys-fluent/scripts/parse_fluent_qa.py \
-  --trn run_transcript.trn --monitor monitors.out
+# 4) Parse Fluent transcript/monitors and generate PNG plots
+python ansys-fluent/scripts/parse_fluent_qa.py --trn run.trn --monitor monitors.out
+python ansys-fluent/scripts/plot_fluent_monitors.py --trn run.trn --monitor monitors.out --out-dir figures
 ```
 
 ---
 
-## Curated Open-Source Ecosystem & Acknowledgments
+## Curated Open-Source Ecosystem
 
-This skill is designed to work seamlessly alongside the official PyAnsys ecosystem and outstanding open-source CFD tools on GitHub:
+This skill is designed to complement the official PyAnsys ecosystem and community CFD tools:
 
 | Project | License | Stage | How It Complements This Skill |
 | :--- | :--- | :--- | :--- |
-| [ansys/pyfluent](https://github.com/ansys/pyfluent) | MIT | Pre / Solve / Post | Official Pythonic interface (`ansys-fluent-core`) for Watertight meshing, solver setup, and DOE sweeps |
+| [ansys/pyfluent](https://github.com/ansys/pyfluent) | MIT | Pre / Solve / Post | Official Pythonic interface for Watertight meshing, solver setup, and DOE sweeps |
 | [ansys/pyfluent-visualization](https://github.com/ansys/pyfluent-visualization) | MIT | Post-Processing | Official PyVista/Matplotlib library for headless 3D contours, vectors, streamlines, and XY plots |
-| [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Official Ansys MCP server for live settings tree inspection, AST-sandboxed execution, case diffing, and screenshots |
+| [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Official Ansys MCP server for live settings tree inspection, sandboxed execution, case diffing, and screenshots |
 | [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | End-to-End | Official benchmark and application examples across meshing, physics, and post-processing |
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | Community AI/Codex skill for Fluent and PyFluent CFD workflows |
-| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | No explicit license (reference only) | Multiphase UDF | Conceptual reference for Fluent's built-in `sg_mphase.h` variables (`sg_mphase`, `mp_n`; no code copied) |
-
-### Methodology Inspiration
-
-- **九根火柴 (WeChat Official Account, 2026-11-28)** — [*Agent跑前处理画网格 Skill，网格大佬帮我看看效果？*](https://mp.weixin.qq.com/s/vKHyf8Ctu_tiJga7GDwRxw): Inspired the *"Criteria -> Execution -> Verification"* governance framework, formula-backed mesh planning, strict Fluent ground-truth gating, version diffing, and ANSYS license redline (methodological inspiration only; all code in this repository is independently written).
-
-For full bibliographic citations of empirical CFD correlations (Blasius 1908, Schlichting 1979, Petukhov 1970) and license/trademark attributions, see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). To cite this repository in academic or engineering reports, use GitHub's **"Cite this repository"** button powered by [CITATION.cff](./CITATION.cff).
+| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | No explicit license (reference only) | Multiphase UDF | Conceptual reference for Fluent's built-in multiphase status variables (no code copied) |
 
 ---
 
-## Compatibility
+## Inspiration & Citation
 
-- **Ansys Fluent**: Tested with Ansys Fluent 2023 R1 (`v231`); auto-discovers any `AWP_ROOT*` version (`v231`, `v232`, `v241`, `v242`, `v251`, etc.).
-- **PyFluent**: Recommended in an isolated Python 3.10–3.12 Conda/venv environment (`pip install "ansys-fluent-core>=0.20,<0.35" numpy pandas matplotlib`).
-- **Disclaimer**: This is an independent community skill and is not affiliated with or endorsed by ANSYS, Inc. A valid local Ansys Fluent license is required to run Fluent solves.
+- **Methodology Inspiration**: The *"Criteria -> Execution -> Verification"* governance model, formula-backed mesh planning, strict Fluent ground-truth gating, version diffing, and ANSYS license redline were inspired by **九根火柴 (WeChat Official Account, 2026-11-28)** — [*Agent跑前处理画网格 Skill，网格大佬帮我看看效果？*](https://mp.weixin.qq.com/s/vKHyf8Ctu_tiJga7GDwRxw) (conceptual inspiration only; all code in this repository is independently written).
+- **References & Attributions**: Full bibliographic references (Blasius 1908, Schlichting 1979, Petukhov 1970) and license/trademark notices are documented in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+- **Cite This Repository**: Use GitHub's **Cite this repository** button powered by [CITATION.cff](./CITATION.cff).
+
+---
+
+## Compatibility & Disclaimer
+
+- **Ansys Fluent**: Tested on Ansys Fluent 2023 R1 (v231); auto-discovers any configured `AWP_ROOT` version.
+- **PyFluent**: Recommended in an isolated Python 3.10–3.12 Conda/venv environment with `ansys-fluent-core`, `numpy`, `pandas`, and `matplotlib`.
+- **Disclaimer**: Independent open-source community skill, not affiliated with or endorsed by ANSYS, Inc. A valid local Ansys Fluent license is required for solver runs.
 
 ## License
 
