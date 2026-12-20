@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Unit tests for ansys-fluent skill helper scripts."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+import fluent_mesh_check  # noqa: E402
+import mesh_plan  # noqa: E402
+import parse_fluent_qa  # noqa: E402
+
+
+class TestMeshPlan(unittest.TestCase):
+    def test_external_turbulent_plan(self) -> None:
+        plan = mesh_plan.compute_mesh_plan(
+            rho=1.225,
+            mu=1.7894e-5,
+            velocity=20.0,
+            length=1.0,
+            target_yplus=1.0,
+            growth_rate=1.2,
+            flow_type="external_flat_plate",
+            assumptions=["Assumed standard sea-level air"],
+        )
+        self.assertGreater(plan["derived"]["reynolds_number"], 1e6)
+        self.assertGreater(plan["derived"]["first_layer_height_m"], 0.0)
+        self.assertLess(plan["derived"]["first_layer_height_m"], 1e-3)
+        self.assertIn("Schlichting", plan["formulas"]["skin_friction"])
+        self.assertEqual(plan["assumptions"], ["Assumed standard sea-level air"])
+        self.assertEqual(plan["warnings"], [])
+
+    def test_buffer_layer_warning(self) -> None:
+        plan = mesh_plan.compute_mesh_plan(
+            rho=1.0, mu=5.13e-6, velocity=1.0, length=2.0, target_yplus=15.0, flow_type="internal_pipe"
+        )
+        self.assertTrue(any("buffer layer" in w for w in plan["warnings"]))
+
+
+class TestFluentMeshCheck(unittest.TestCase):
+    def test_discover_fluent_from_awp_root(self) -> None:
+        import os
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            fake_exe = Path(td) / "fluent" / "ntbin" / "win64" / "fluent.exe"
+            fake_exe.parent.mkdir(parents=True, exist_ok=True)
+            fake_exe.write_text("", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"AWP_ROOT231": td}, clear=True):
+                exe, var = fluent_mesh_check.discover_fluent_exe()
+                self.assertEqual(Path(exe).resolve(), fake_exe.resolve())
+                self.assertEqual(var, "AWP_ROOT231")
+
+    def test_parse_and_gate_pass_vs_fail(self) -> None:
+        good_trn = """
+        256520 hexahedral cells, zone 2
+        Minimum Orthogonal Quality = 5.76400e-01
+        Maximum Skewness = 4.21000e-01
+        Maximum Aspect Ratio = 1.85000e+01
+        """
+        m_good = fluent_mesh_check.parse_fluent_mesh_transcript(good_trn)
+        g_good = fluent_mesh_check.evaluate_gate(m_good)
+        self.assertTrue(g_good["passed"])
+        self.assertEqual(m_good["cell_count"], 256520)
+
+        bad_trn = """
+        3527849 tetrahedral cells, zone 2
+        Minimum Orthogonal Quality = 2.80000e-02
+        Maximum Skewness = 9.72000e-01
+        """
+        m_bad = fluent_mesh_check.parse_fluent_mesh_transcript(bad_trn)
+        g_bad = fluent_mesh_check.evaluate_gate(m_bad)
+        self.assertFalse(g_bad["passed"])
+        self.assertEqual(len(g_bad["failure_reasons"]), 2)
+
+        diff = fluent_mesh_check.compare_reports({"metrics": m_good}, {"metrics": m_bad})
+        self.assertAlmostEqual(diff["min_orthogonal_quality"]["delta"], 0.5484, places=4)
+
+
+class TestParseFluentQA(unittest.TestCase):
+    def test_monitor_fluctuation(self) -> None:
+        import tempfile
+
+        sample = '"Title"\n("iter" "p_in")\n1 100.0\n2 100.2\n3 100.1\n'
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "monitors.out"
+            p.write_text(sample, encoding="utf-8")
+            res = parse_fluent_qa.parse_monitor_out(p, tail_n=10)
+            self.assertEqual(res["row_count"], 3)
+            self.assertIn("p_in", res["tail_stats"])
+            self.assertLess(res["tail_stats"]["p_in"]["tail_fluctuation_pct"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
