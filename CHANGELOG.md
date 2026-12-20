@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-20
+
+### Added
+- `ansys-fluent/scripts/gci_check.py`: ASME V&V 20 / Celik et al. (2008) 3-grid Grid Convergence Index (GCI) mesh-independence calculator with unit tests.
+- `ansys-fluent/references/convergence-diagnostics.md`: Structured Fluent Doctor divergence & failure troubleshooting matrix (F1–F8).
+- Expanded curated GitHub CFD skill & MCP ecosystem (`llnl/paraview_mcp`, `SciMate-AI/HPC-Skills`, `Soljourner/claude-engineering-skills`, `csml-rpi/AI-CFD-Scientist`, `swtbkim/openfoam-claude-suite`) with full SPDX license and bibliographic attributions.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

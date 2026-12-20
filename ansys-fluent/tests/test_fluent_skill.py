@@ -11,6 +11,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import fluent_mesh_check  # noqa: E402
+import gci_check  # noqa: E402
 import mesh_plan  # noqa: E402
 import parse_fluent_qa  # noqa: E402
 import plot_fluent_monitors  # noqa: E402
@@ -120,6 +121,24 @@ class TestPlotFluentMonitors(unittest.TestCase):
             m_hdr, m_rows = plot_fluent_monitors.parse_monitor_series(mon_p)
             self.assertEqual(m_hdr, ["iter", "dp_pa"])
             self.assertEqual(len(m_rows), 3)
+
+
+class TestGCICheck(unittest.TestCase):
+    def test_monotonic_gci_pass(self) -> None:
+        # 2D 3-grid monotonic refinement (r21 = r32 = 1.5, true p ~ 2.0)
+        res = gci_check.compute_gci(
+            n_coarse=10000,
+            n_medium=22500,
+            n_fine=50625,
+            phi_coarse=10.90,
+            phi_medium=10.40,
+            phi_fine=10.1778,
+            dim=2,
+            gci_gate_pct=3.0,
+        )
+        self.assertEqual(res["results"]["convergence_type"], "monotonic")
+        self.assertAlmostEqual(res["results"]["apparent_order_p"], 2.0, delta=0.05)
+        self.assertTrue(res["passed"])
 
 
 if __name__ == "__main__":

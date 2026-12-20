@@ -19,7 +19,7 @@
 | **网格质量门禁** | 自动探测本机 Fluent，无头执行网格导入与质量检查，支持多版本差值对比 | 刚性门禁：负体积 = 0、最小正交质量 >= 0.10、最大偏斜度 <= 0.90，不达标直接报失败 | [fluent_mesh_check.py](./ansys-fluent/scripts/fluent_mesh_check.py) |
 | **自动化求解** | PyFluent 参数化扫描、Watertight 网格一体化、TUI 无头批处理 | 禁用交互弹窗防卡死，自动保存防丢进度，内置 ANSYS 许可证红线（失败最多重试 1 次） | [pyfluent-automation.md](./ansys-fluent/references/pyfluent-automation.md) / [tui-journal-batch.md](./ansys-fluent/references/tui-journal-batch.md) |
 | **C 语言 UDF** | 常用宏选型、MPI 并行安全检查、Windows 内置 Clang 编译与挂钩 | 强制校验并行隔离与全局归约，内置多相流模型与相数前置防呆自检 | [udf-standards.md](./ansys-fluent/references/udf-standards.md) |
-| **后处理与验收** | 转录日志诊断、物理量监测波动统计、无头高分辨率收敛绘图与 3D 可视化 | 残差 + 监测平稳 + 全局质量/能量守恒三要素联合验收，支持 CGNS/CSV 导出给 ParaView | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) |
+| **后处理与验收** | 日志诊断、监测波动统计、无头收敛绘图、3D 可视化与 ASME GCI 网格无关性检验 | 残差 + 监测平稳 + 守恒性三要素联合验收，发散故障按 Fluent Doctor 矩阵定位 | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
 
 ### 覆盖的物理场与前处理策略
 
@@ -49,10 +49,12 @@ ansys-fluent-skill/
     │   ├── postprocessing-visualization.md # 3D/2D 后处理可视化与 pyfluent-mcp 协同
     │   ├── tui-journal-batch.md           # TUI .jou 无头批处理指南
     │   ├── udf-standards.md               # C 语言 UDF、MPI 并行安全与多相流校验
-    │   └── physics-qa-and-postproc.md     # 多物理场建模 QA 与收敛验收
+    │   ├── physics-qa-and-postproc.md     # 多物理场建模 QA 与收敛验收
+    │   └── convergence-diagnostics.md     # Fluent Doctor 发散与常见故障诊断矩阵
     ├── scripts/
     │   ├── mesh_plan.py                   # 边界层与网格公式规划脚本
     │   ├── fluent_mesh_check.py           # Fluent 无头导入验收与版本对比
+    │   ├── gci_check.py                   # ASME GCI 三网格无关性验证脚本
     │   ├── parse_fluent_qa.py             # 转录日志与监测文件 QA 解析
     │   └── plot_fluent_monitors.py        # 残差与物理量监测无头绘图脚本
     └── tests/
@@ -94,6 +96,9 @@ python ansys-fluent/scripts/fluent_mesh_check.py \
 # 4) 解析日志与监测文件并自动出图
 python ansys-fluent/scripts/parse_fluent_qa.py --trn run.trn --monitor monitors.out
 python ansys-fluent/scripts/plot_fluent_monitors.py --trn run.trn --monitor monitors.out --out-dir figures
+
+# 5) 三套网格 ASME GCI 网格无关性验证
+python ansys-fluent/scripts/gci_check.py --cells 10000 22500 50625 --phi 10.90 10.40 10.1778 --dim 2
 ```
 
 ---
@@ -109,6 +114,11 @@ python ansys-fluent/scripts/plot_fluent_monitors.py --trn run.trn --monitor moni
 | [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Ansys 官方开源 MCP 服务器，支持实时设置树探查、沙箱执行、Case 对比与截屏 |
 | [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | 全流程示例 | Ansys 官方前处理、求解与后处理端到端应用示例库 |
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | 社区高星 Fluent / PyFluent CFD 工作流 Skill |
+| [llnl/paraview_mcp](https://github.com/llnl/paraview_mcp) | BSD-3-Clause | 后处理 MCP | 劳伦斯利弗莫尔国家实验室 ParaView 多模态可视化 MCP |
+| [SciMate-AI/HPC-Skills](https://github.com/SciMate-AI/HPC-Skills) | MIT | 通用 CFD / HPC | 涵盖 OpenFOAM、SU2、ParaView、Gmsh 与 MPI/SLURM 的跨求解器 Skill 集合 |
+| [Soljourner/claude-engineering-skills](https://github.com/Soljourner/claude-engineering-skills) | MIT | 机械/航空工程 | 覆盖流体力学、湍流模型与机械工程的模块化 Skill 集合 |
+| [csml-rpi/AI-CFD-Scientist](https://github.com/csml-rpi/AI-CFD-Scientist) | 无显式协议（仅参考） | CFD 研究流水线 | 端到端智能 CFD 研究流程与网格无关性验证思路参考 |
+| [swtbkim/openfoam-claude-suite](https://github.com/swtbkim/openfoam-claude-suite) | MIT | OpenFOAM 诊断 | OpenFOAM 自动化 Skill 套件与结构化故障诊断（of-doctor）思路参考 |
 | [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | 无显式协议（仅参考） | 多相流 UDF | 参考其对 Fluent 内置多相流状态变量的用法说明（未复制源码） |
 
 ---

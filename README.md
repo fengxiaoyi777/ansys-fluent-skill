@@ -19,7 +19,7 @@
 | **Headless Mesh Gate** | Auto-discovers local Fluent via `AWP_ROOT`, runs headless mesh checks, and computes version diffs | Strict gates: 0 negative volumes, Min OQ >= 0.10, Max Skewness <= 0.90 (never lowered to mask failures) | [fluent_mesh_check.py](./ansys-fluent/scripts/fluent_mesh_check.py) |
 | **Automated Solving** | PyFluent parametric sweeps, Watertight meshing-to-solver flows, and non-interactive TUI batching | Non-interactive batch header, autosave, and ANSYS license redline (at most 1 retry, never alters install) | [pyfluent-automation.md](./ansys-fluent/references/pyfluent-automation.md) / [tui-journal-batch.md](./ansys-fluent/references/tui-journal-batch.md) |
 | **C UDF Standards** | Macro selection, MPI parallel safety, Windows built-in Clang compilation, and hooking | Enforces host/node isolation, global reductions, and multiphase setup self-checks | [udf-standards.md](./ansys-fluent/references/udf-standards.md) |
-| **Post-Processing QA** | Transcript diagnostics, monitor tail-fluctuation stats, headless PNG plotting, and 3D visualization | 3-factor convergence gate (residuals + monitor stability + mass/energy balance) and CGNS/CSV export | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) |
+| **Post-Processing & QA** | Transcript diagnostics, monitor stats, headless PNG plotting, 3D visualization, and ASME GCI checks | 3-factor convergence gate (residuals + monitors + conservation) and Fluent Doctor failure matrix | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
 
 ### Meshing Strategy & Physics Coverage
 
@@ -49,10 +49,12 @@ ansys-fluent-skill/
     │   ├── postprocessing-visualization.md # PyFluent-Visualization, CGNS export & pyfluent-mcp
     │   ├── tui-journal-batch.md           # Non-interactive TUI .jou batch guide
     │   ├── udf-standards.md               # C UDF authoring, MPI safety & multiphase checks
-    │   └── physics-qa-and-postproc.md     # Multi-physics QA & convergence criteria
+    │   ├── physics-qa-and-postproc.md     # Multi-physics QA & convergence criteria
+    │   └── convergence-diagnostics.md     # Fluent Doctor divergence & failure troubleshooting
     ├── scripts/
     │   ├── mesh_plan.py                   # Formula-backed y+ & boundary-layer planner
     │   ├── fluent_mesh_check.py           # Headless Fluent mesh import & diff gate
+    │   ├── gci_check.py                   # ASME V&V 20 Grid Convergence Index (GCI) check
     │   ├── parse_fluent_qa.py             # Transcript (.trn) & monitor (.out) QA parser
     │   └── plot_fluent_monitors.py        # Headless residual & monitor PNG plotter
     └── tests/
@@ -94,6 +96,9 @@ python ansys-fluent/scripts/fluent_mesh_check.py \
 # 4) Parse Fluent transcript/monitors and generate PNG plots
 python ansys-fluent/scripts/parse_fluent_qa.py --trn run.trn --monitor monitors.out
 python ansys-fluent/scripts/plot_fluent_monitors.py --trn run.trn --monitor monitors.out --out-dir figures
+
+# 5) Run ASME GCI 3-grid mesh-independence verification
+python ansys-fluent/scripts/gci_check.py --cells 10000 22500 50625 --phi 10.90 10.40 10.1778 --dim 2
 ```
 
 ---
@@ -109,6 +114,11 @@ This skill is designed to complement the official PyAnsys ecosystem and communit
 | [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Official Ansys MCP server for live settings tree inspection, sandboxed execution, case diffing, and screenshots |
 | [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | End-to-End | Official benchmark and application examples across meshing, physics, and post-processing |
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | Community AI/Codex skill for Fluent and PyFluent CFD workflows |
+| [llnl/paraview_mcp](https://github.com/llnl/paraview_mcp) | BSD-3-Clause | Post-Processing MCP | LLNL ParaView multimodal scientific visualization MCP server |
+| [SciMate-AI/HPC-Skills](https://github.com/SciMate-AI/HPC-Skills) | MIT | CFD & HPC | Portable agent skills across OpenFOAM, SU2, ParaView, Gmsh, and MPI/SLURM |
+| [Soljourner/claude-engineering-skills](https://github.com/Soljourner/claude-engineering-skills) | MIT | Engineering | Modular mechanical & aerospace engineering skills including fluid dynamics |
+| [csml-rpi/AI-CFD-Scientist](https://github.com/csml-rpi/AI-CFD-Scientist) | No explicit license (reference only) | CFD Research | End-to-end agentic CFD workflow & mesh-independence gating reference |
+| [swtbkim/openfoam-claude-suite](https://github.com/swtbkim/openfoam-claude-suite) | MIT | OpenFOAM Diagnostics | OpenFOAM automation skill suite & structured failure diagnosis taxonomy reference |
 | [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | No explicit license (reference only) | Multiphase UDF | Conceptual reference for Fluent's built-in multiphase status variables (no code copied) |
 
 ---

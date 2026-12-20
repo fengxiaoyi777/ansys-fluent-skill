@@ -45,6 +45,7 @@ description: >-
 | C UDF 编写、并行 MPI 安全检查、多相流校验与 Windows 编译挂钩 | [udf-standards.md](./references/udf-standards.md) |
 | 网格/物理模型/收敛性审查（内流外流、CHT传热、多相流/燃烧、旋转/动网格）与自动化报告 | [physics-qa-and-postproc.md](./references/physics-qa-and-postproc.md) |
 | 后处理 3D/2D 可视化（PyFluent-Visualization）、自动出图、CGNS 导出与 `pyfluent-mcp` 协同 | [postprocessing-visualization.md](./references/postprocessing-visualization.md) |
+| 求解发散与常见故障诊断（Fluent Doctor：浮升力/连续性/回流/VOF/动网格/UDF 排错）与 GCI 网格无关性 | [convergence-diagnostics.md](./references/convergence-diagnostics.md) |
 
 ## 3. 标准 CFD 自动化执行流程
 

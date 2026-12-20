@@ -7,7 +7,7 @@ authors:
 repository-code: "https://github.com/fengxiaoyi777/ansys-fluent-skill"
 url: "https://github.com/fengxiaoyi777/ansys-fluent-skill"
 license: MIT
-version: "1.1.1"
+version: "1.2.0"
 date-released: "2026-12-20"
 keywords:
   - ansys-fluent
