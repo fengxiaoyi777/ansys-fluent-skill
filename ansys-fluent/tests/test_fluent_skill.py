@@ -13,6 +13,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 import fluent_mesh_check  # noqa: E402
 import mesh_plan  # noqa: E402
 import parse_fluent_qa  # noqa: E402
+import plot_fluent_monitors  # noqa: E402
 
 
 class TestMeshPlan(unittest.TestCase):
@@ -94,6 +95,31 @@ class TestParseFluentQA(unittest.TestCase):
             self.assertEqual(res["row_count"], 3)
             self.assertIn("p_in", res["tail_stats"])
             self.assertLess(res["tail_stats"]["p_in"]["tail_fluctuation_pct"], 0.5)
+
+
+class TestPlotFluentMonitors(unittest.TestCase):
+    def test_parse_residuals_and_monitors(self) -> None:
+        import tempfile
+
+        trn_sample = """
+          iter  continuity  x-velocity  y-velocity     energy     time/iter
+             1  1.0000e+00  1.2345e-01  2.3456e-01  5.0000e-04  0:00:01   19
+             2  4.5000e-01  5.1200e-02  8.9100e-02  1.2000e-04  0:00:01   18
+        """
+        mon_sample = '"Title"\n("iter" "dp_pa")\n1 120.5\n2 121.0\n3 120.8\n'
+        with tempfile.TemporaryDirectory() as td:
+            trn_p = Path(td) / "run.trn"
+            mon_p = Path(td) / "mon.out"
+            trn_p.write_text(trn_sample, encoding="utf-8")
+            mon_p.write_text(mon_sample, encoding="utf-8")
+
+            r_hdr, r_rows = plot_fluent_monitors.parse_transcript_residuals(trn_p)
+            self.assertEqual(r_hdr, ["iter", "continuity", "x-velocity", "y-velocity", "energy"])
+            self.assertEqual(len(r_rows), 2)
+
+            m_hdr, m_rows = plot_fluent_monitors.parse_monitor_series(mon_p)
+            self.assertEqual(m_hdr, ["iter", "dp_pa"])
+            self.assertEqual(len(m_rows), 3)
 
 
 if __name__ == "__main__":

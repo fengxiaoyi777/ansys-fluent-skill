@@ -2,6 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
+[![CI](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Ansys Fluent](https://img.shields.io/badge/Ansys%20Fluent-2023%20R1%2B-orange.svg)](#兼容性与说明)
 [![Python](https://img.shields.io/badge/Python-3.10%20--%203.12-green.svg)](#快速安装与使用)
@@ -20,11 +21,12 @@
   - 自动通过 `AWP_ROOT*` 环境变量探测本机 Fluent，无头执行 `/mesh/check` 和 `/mesh/quality`。
   - 刚性门禁：`负体积 = 0`、`Min Orthogonal Quality >= 0.10`、`Max Skewness <= 0.90`；**以 Fluent 实测读数为最终裁决，不达标直接报失败，严禁调低阈值掩盖**。
   - 内置 **ANSYS 许可证红线**（许可报错最多重试 1 次，绝不修改本机 ANSYS 安装或 FlexLM 配置），支持 `--compare` 输出 `v1 → v2` 网格质量差值。
-- **日志与监测器 QA 自动解析（`scripts/parse_fluent_qa.py`）**
-  - 自动扫描 `.trn` 日志中的发散、浮点异常、出口回流、湍流黏度受限及质量/热量通量净值，并统计 `monitors.out` 尾部物理量波动率。
+- **日志与监测器 QA 解析 + 无头自动出图（`scripts/parse_fluent_qa.py`、`scripts/plot_fluent_monitors.py`）**
+  - 自动扫描 `.trn` 日志中的发散、浮点异常、出口回流、湍流黏度受限及质量/热量通量净值，统计 `monitors.out` 尾部波动率，并通过 Matplotlib 无头后端自动生成高分辨率残差与监测历程 PNG 图。
 - **模块化工程参考手册（`references/`，按需分层加载）**
   - **双引擎前处理与验收**：3D 复杂几何/边界层/CHT 优先 **PyFluent Watertight Geometry**（Poly-Hexcore + 棱柱边界层 + 共享拓扑），2D/2.5D 规则几何支持 Gmsh；含多域拓扑检查与 **Fast Pilot $y^+$ 试算闭环**。
   - **PyFluent 自动化**：`try/finally` 安全退出防占许可、Watertight 一体化与断点续跑 DOE 参数化扫描。
+  - **后处理与 3D/2D 可视化**：集成 `pyfluent-visualization` 无头 3D 云图/矢量/XY 曲线、CGNS/CSV 导出给 ParaView，以及与 Ansys 官方 `ansys/pyfluent-mcp` 的协同配置。
   - **TUI Journal 批处理**：`/file/set-batch-options no yes no` 无头防卡死规范、自动保存与稳态/瞬态模板。
   - **C UDF 工程规范**：常用宏选型、MPI 并行安全检查（`#if !RP_HOST`、`begin_c_loop_int`、`PRF_GRSUM1`）、多相流 `sg_mphase`/`mp_n` 前置防呆校验与 Windows 内置 Clang 编译。
   - **全物理场 QA 清单**：常规内/外流、传热与共轭传热（CHT/辐射）、多相流/组分/燃烧、旋转机械与动网格（MRF/Sliding/Dynamic Mesh）。
@@ -43,13 +45,15 @@ ansys-fluent-skill/
     ├── references/
     │   ├── meshing-and-gating.md          # 双引擎前处理、y+ 规划与网格门禁
     │   ├── pyfluent-automation.md         # PyFluent 脚本与参数化扫描指南
+    │   ├── postprocessing-visualization.md # PyFluent-Visualization、CGNS 导出与 pyfluent-mcp
     │   ├── tui-journal-batch.md           # TUI .jou 无头批处理指南
     │   ├── udf-standards.md               # C UDF、MPI 并行安全与多相流校验
     │   └── physics-qa-and-postproc.md     # 多物理场建模 QA 与收敛验收
     ├── scripts/
     │   ├── mesh_plan.py                   # 边界层/网格公式规划脚本
     │   ├── fluent_mesh_check.py           # Fluent 无头导入验收与版本对比
-    │   └── parse_fluent_qa.py             # .trn 日志与 monitors.out 解析
+    │   ├── parse_fluent_qa.py             # .trn 日志与 monitors.out 解析
+    │   └── plot_fluent_monitors.py        # 残差与物理量监测无头绘图脚本
     └── tests/
         └── test_fluent_skill.py           # 单元测试
 ```
@@ -92,6 +96,21 @@ python ansys-fluent/scripts/fluent_mesh_check.py \
 python ansys-fluent/scripts/parse_fluent_qa.py \
   --trn run_transcript.trn --monitor monitors.out
 ```
+
+---
+
+## 精选 GitHub 开源生态与致谢
+
+本 Skill 严格遵循开源协议规范，建议与以下 GitHub 优质官方及社区项目协同使用：
+
+| 项目 | 协议 | 适用阶段 | 核心作用与协同方式 |
+| :--- | :--- | :--- | :--- |
+| [ansys/pyfluent](https://github.com/ansys/pyfluent) | MIT | 前处理 / 求解 / 后处理 | Ansys 官方 Python 接口（`ansys-fluent-core`），支持 Watertight 网格、求解与参数化扫描 |
+| [ansys/pyfluent-visualization](https://github.com/ansys/pyfluent-visualization) | MIT | 后处理可视化 | Ansys 官方 PyVista/Matplotlib 后处理库，支持无头 3D 云图、速度矢量、流线与 XY 曲线 |
+| [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Ansys 官方开源 PyFluent MCP 服务器，支持实时设置树探查、沙箱执行、Case 对比与截屏 |
+| [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | 全流程示例 | Ansys 官方前处理、求解与后处理端到端应用示例库 |
+| [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | 社区高星 Fluent / PyFluent CFD 工作流 Skill，适合对照参考 |
+| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | 社区开源 | 多相流 UDF | ESSS 提供的多相流 UDF 内部状态变量（`sg_mphase` / `mp_n`）校验参考 |
 
 ---
 

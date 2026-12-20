@@ -39,11 +39,12 @@ description: >-
 
 | 任务类型 | 参考文档 |
 | :--- | :--- |
-| 前处理双引擎（PyFluent R23 Watertight + Gmsh）、$y^+$ 公式规划、导入门禁与版本对比 | [meshing-and-gating.md](./references/meshing-and-gating.md) |
+| 前处理双引擎（PyFluent Watertight + Gmsh）、$y^+$ 公式规划、导入门禁与版本对比 | [meshing-and-gating.md](./references/meshing-and-gating.md) |
 | PyFluent 脚本、Watertight Meshing、参数化扫描、Python 后处理 | [pyfluent-automation.md](./references/pyfluent-automation.md) |
 | TUI Journal (`.jou`) 编写、无头防卡死设置、批处理求解与日志解析 | [tui-journal-batch.md](./references/tui-journal-batch.md) |
-| C UDF 编写、并行 MPI 安全检查、Windows 编译与挂钩 | [udf-standards.md](./references/udf-standards.md) |
+| C UDF 编写、并行 MPI 安全检查、多相流校验与 Windows 编译挂钩 | [udf-standards.md](./references/udf-standards.md) |
 | 网格/物理模型/收敛性审查（内流外流、CHT传热、多相流/燃烧、旋转/动网格）与自动化报告 | [physics-qa-and-postproc.md](./references/physics-qa-and-postproc.md) |
+| 后处理 3D/2D 可视化（PyFluent-Visualization）、自动出图、CGNS 导出与 `pyfluent-mcp` 协同 | [postprocessing-visualization.md](./references/postprocessing-visualization.md) |
 
 ## 3. 标准 CFD 自动化执行流程
 
@@ -59,5 +60,7 @@ description: >-
    - 开启自动保存（autosave）与双精度（`3ddp`），记录完整 transcript 日志。
 4. **后处理与守恒性验收（Post-Solve Gate）**：
    - 验收三要素：**残差下降** + **关键物理量监测平稳** + **全局质量/能量/组分守恒**（质量不平衡 < 0.1%，能量不平衡 < 1%）。
-   - 可运行内置解析脚本快速生成 QA 摘要：`python scripts/parse_fluent_qa.py --trn run_transcript.trn --monitor monitors.out`（脚本位于 [parse_fluent_qa.py](./scripts/parse_fluent_qa.py)）。
+   - 可运行内置解析与绘图脚本快速生成 QA 摘要与曲线图：
+     - `python scripts/parse_fluent_qa.py --trn run_transcript.trn --monitor monitors.out`（[parse_fluent_qa.py](./scripts/parse_fluent_qa.py)）
+     - `python scripts/plot_fluent_monitors.py --trn run_transcript.trn --monitor monitors.out --out-dir report_figures`（[plot_fluent_monitors.py](./scripts/plot_fluent_monitors.py)）
    - 汇总结果并生成结构化对比表或曲线图，保留可复现的脚本、日志与 `.cas.h5`/`.dat.h5` 路径。
