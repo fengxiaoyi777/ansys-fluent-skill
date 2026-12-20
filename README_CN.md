@@ -117,6 +117,10 @@ python ansys-fluent/scripts/parse_fluent_qa.py \
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | 社区高星 Fluent / PyFluent CFD 工作流 Skill，适合对照参考 |
 | [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | 无显式协议（仅思路参考） | 多相流 UDF | 仅参考其对 Fluent 内置 `sg_mphase.h` 变量（`sg_mphase` / `mp_n`）的用法说明（未复制任何源码） |
 
+### 设计灵感与方法论致谢
+
+- **公众号「九根火柴」（2026-11-28）** — [《Agent跑前处理画网格 Skill，网格大佬帮我看看效果？》](https://mp.weixin.qq.com/s/vKHyf8Ctu_tiJga7GDwRxw)：本仓库的 **“判据 → 执行 → 验收”** 三段式工程治理理念、公式出处化与显式假设记录、以 Fluent 实测为准的刚性门禁（严禁调阈值掩盖）、版本质量差值对比以及 ANSYS 许可证红线均受该文启发（仅借鉴方法论思想，原文未公开源码，本仓库全部脚本与文档均为独立原创实现）。
+
 完整的流体力学经验公式文献出处（Blasius 1908、Schlichting 1979、Petukhov 1970）以及第三方协议与商标声明，详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。如需在论文或工程报告中引用本仓库，可直接点击 GitHub 右侧 **Cite this repository**（基于标准 [CITATION.cff](./CITATION.cff)）。
 
 ---

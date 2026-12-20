@@ -28,6 +28,14 @@ The empirical boundary-layer correlations in `ansys-fluent/scripts/mesh_plan.py`
 
 ---
 
-## 3. Trademark Notice
+## 3. Methodology Inspiration & Acknowledgments
+
+The three-stage CFD automation governance model ("Criteria -> Execution -> Verification"), formula-backed planning with explicit assumptions, strict Fluent ground-truth quality gating (no threshold tampering), version-to-version quality diffing, and the ANSYS license redline were inspired by the engineering methodology shared in:
+
+- **九根火柴 (WeChat Official Account), 2026-11-28.** *《Agent跑前处理画网格 Skill，网格大佬帮我看看效果？》* — [Original Article](https://mp.weixin.qq.com/s/vKHyf8Ctu_tiJga7GDwRxw). *(Conceptual & methodological inspiration only; no source code was published or copied—all scripts and playbooks in this repository are independent original implementations.)*
+
+---
+
+## 4. Trademark Notice
 
 ANSYS, Ansys Fluent, Ansys Workbench, and PyAnsys are trademarks or registered trademarks of ANSYS, Inc. or its subsidiaries. This project is an independent community effort and is not affiliated with or endorsed by ANSYS, Inc.

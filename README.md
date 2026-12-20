@@ -115,6 +115,10 @@ This skill is designed to work seamlessly alongside the official PyAnsys ecosyst
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | Community AI/Codex skill for Fluent and PyFluent CFD workflows |
 | [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | No explicit license (reference only) | Multiphase UDF | Conceptual reference for Fluent's built-in `sg_mphase.h` variables (`sg_mphase`, `mp_n`; no code copied) |
 
+### Methodology Inspiration
+
+- **九根火柴 (WeChat Official Account, 2026-11-28)** — [*Agent跑前处理画网格 Skill，网格大佬帮我看看效果？*](https://mp.weixin.qq.com/s/vKHyf8Ctu_tiJga7GDwRxw): Inspired the *"Criteria -> Execution -> Verification"* governance framework, formula-backed mesh planning, strict Fluent ground-truth gating, version diffing, and ANSYS license redline (methodological inspiration only; all code in this repository is independently written).
+
 For full bibliographic citations of empirical CFD correlations (Blasius 1908, Schlichting 1979, Petukhov 1970) and license/trademark attributions, see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). To cite this repository in academic or engineering reports, use GitHub's **"Cite this repository"** button powered by [CITATION.cff](./CITATION.cff).
 
 ---
