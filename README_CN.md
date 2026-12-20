@@ -110,7 +110,9 @@ python ansys-fluent/scripts/parse_fluent_qa.py \
 | [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Ansys 官方开源 PyFluent MCP 服务器，支持实时设置树探查、沙箱执行、Case 对比与截屏 |
 | [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | 全流程示例 | Ansys 官方前处理、求解与后处理端到端应用示例库 |
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | 社区高星 Fluent / PyFluent CFD 工作流 Skill，适合对照参考 |
-| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | 社区开源 | 多相流 UDF | ESSS 提供的多相流 UDF 内部状态变量（`sg_mphase` / `mp_n`）校验参考 |
+| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | 无显式协议（仅思路参考） | 多相流 UDF | 仅参考其对 Fluent 内置 `sg_mphase.h` 变量（`sg_mphase` / `mp_n`）的用法说明（未复制任何源码） |
+
+完整的流体力学经验公式文献出处（Blasius 1908、Schlichting 1979、Petukhov 1970）以及第三方协议与商标声明，详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。如需在论文或工程报告中引用本仓库，可直接点击 GitHub 右侧 **Cite this repository**（基于标准 [CITATION.cff](./CITATION.cff)）。
 
 ---
 

@@ -108,7 +108,9 @@ This skill is designed to work seamlessly alongside the official PyAnsys ecosyst
 | [ansys/pyfluent-mcp](https://github.com/ansys/pyfluent-mcp) | Apache-2.0 | AI Agent MCP | Official Ansys MCP server for live settings tree inspection, AST-sandboxed execution, case diffing, and screenshots |
 | [ansys/pyfluent-examples](https://github.com/ansys/pyfluent-examples) | MIT | End-to-End | Official benchmark and application examples across meshing, physics, and post-processing |
 | [cavoiie/fluent-cfd-skill](https://github.com/cavoiie/fluent-cfd-skill) | MIT | AI Agent Skill | Community AI/Codex skill for Fluent and PyFluent CFD workflows |
-| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | Community | Multiphase UDF | Reference patterns for direct multiphase setup checks via `sg_mphase` and `mp_n` in C UDFs |
+| [ESSS/multi-phase-checks](https://github.com/ESSS/multi-phase-checks) | No explicit license (reference only) | Multiphase UDF | Conceptual reference for Fluent's built-in `sg_mphase.h` variables (`sg_mphase`, `mp_n`; no code copied) |
+
+For full bibliographic citations of empirical CFD correlations (Blasius 1908, Schlichting 1979, Petukhov 1970) and license/trademark attributions, see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). To cite this repository in academic or engineering reports, use GitHub's **"Cite this repository"** button powered by [CITATION.cff](./CITATION.cff).
 
 ---
 
