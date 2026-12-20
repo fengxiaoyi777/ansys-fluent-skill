@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-12-20
+
+### Added
+- `ansys-fluent/scripts/post_visualize.py`: Headless 3D cut-plane contour and velocity vector renderer powered by `ansys-fluent-visualization` / PyVista.
+- `ansys-fluent/scripts/doe_runner.py`: Resumable multi-case DOE parametric sweep runner supporting CSV/JSON operating-point tables, `--dry-run`, and `--resume`.
+- `ansys-fluent/scripts/case_audit.py`: Static Red/Yellow/Green Fluent setup audit (precision, discretization order, extreme URF, boundary pairing, turbulence model, fatal log errors).
+- `ansys-fluent/scripts/build_report.py`: Automated Markdown CFD verification report assembler combining mesh plan, mesh gate, static audit, GCI, and diagnostic figures.
+- Unit tests covering all 9 helper scripts (`10` unit tests total).
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

@@ -17,9 +17,9 @@
 | :--- | :--- | :--- | :--- |
 | **Mesh & y+ Planning** | Computes Reynolds number, skin friction, first-layer height y1, BL thickness, and prism layer count | Explicit formula citations & recorded assumptions; automatic buffer-layer warning (5 < y+ < 30) | [mesh_plan.py](./ansys-fluent/scripts/mesh_plan.py) |
 | **Headless Mesh Gate** | Auto-discovers local Fluent via `AWP_ROOT`, runs headless mesh checks, and computes version diffs | Strict gates: 0 negative volumes, Min OQ >= 0.10, Max Skewness <= 0.90 (never lowered to mask failures) | [fluent_mesh_check.py](./ansys-fluent/scripts/fluent_mesh_check.py) |
-| **Automated Solving** | PyFluent parametric sweeps, Watertight meshing-to-solver flows, and non-interactive TUI batching | Non-interactive batch header, autosave, and ANSYS license redline (at most 1 retry, never alters install) | [pyfluent-automation.md](./ansys-fluent/references/pyfluent-automation.md) / [tui-journal-batch.md](./ansys-fluent/references/tui-journal-batch.md) |
+| **Automated Solving & DOE** | Resumable PyFluent DOE sweeps, Watertight workflows, TUI batching, and static case audits | Red/Yellow/Green setup checks, resumable runs, non-interactive header, and ANSYS license redline | [doe_runner.py](./ansys-fluent/scripts/doe_runner.py) / [case_audit.py](./ansys-fluent/scripts/case_audit.py) |
 | **C UDF Standards** | Macro selection, MPI parallel safety, Windows built-in Clang compilation, and hooking | Enforces host/node isolation, global reductions, and multiphase setup self-checks | [udf-standards.md](./ansys-fluent/references/udf-standards.md) |
-| **Post-Processing & QA** | Transcript diagnostics, monitor stats, headless PNG plotting, 3D visualization, and ASME GCI checks | 3-factor convergence gate (residuals + monitors + conservation) and Fluent Doctor failure matrix | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
+| **Post-Processing & Reports** | Headless 3D contour/vector rendering, QA parsing, PNG plotting, ASME GCI, and Markdown reports | 3-factor convergence gate, Fluent Doctor diagnostics, and one-command verification report builder | [post_visualize.py](./ansys-fluent/scripts/post_visualize.py) / [build_report.py](./ansys-fluent/scripts/build_report.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
 
 ### Meshing Strategy & Physics Coverage
 
@@ -54,9 +54,13 @@ ansys-fluent-skill/
     ├── scripts/
     │   ├── mesh_plan.py                   # Formula-backed y+ & boundary-layer planner
     │   ├── fluent_mesh_check.py           # Headless Fluent mesh import & diff gate
+    │   ├── case_audit.py                  # Static Red/Yellow/Green Fluent case audit
+    │   ├── doe_runner.py                  # Resumable PyFluent DOE parametric runner
     │   ├── gci_check.py                   # ASME V&V 20 Grid Convergence Index (GCI) check
     │   ├── parse_fluent_qa.py             # Transcript (.trn) & monitor (.out) QA parser
-    │   └── plot_fluent_monitors.py        # Headless residual & monitor PNG plotter
+    │   ├── plot_fluent_monitors.py        # Headless residual & monitor PNG plotter
+    │   ├── post_visualize.py              # Headless 3D contour & vector PNG renderer
+    │   └── build_report.py                # One-command Markdown verification report builder
     └── tests/
         └── test_fluent_skill.py           # Unit tests
 ```

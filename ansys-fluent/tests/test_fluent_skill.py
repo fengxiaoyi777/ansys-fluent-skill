@@ -10,11 +10,15 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+import build_report  # noqa: E402
+import case_audit  # noqa: E402
+import doe_runner  # noqa: E402
 import fluent_mesh_check  # noqa: E402
 import gci_check  # noqa: E402
 import mesh_plan  # noqa: E402
 import parse_fluent_qa  # noqa: E402
 import plot_fluent_monitors  # noqa: E402
+import post_visualize  # noqa: E402
 
 
 class TestMeshPlan(unittest.TestCase):
@@ -139,6 +143,52 @@ class TestGCICheck(unittest.TestCase):
         self.assertEqual(res["results"]["convergence_type"], "monotonic")
         self.assertAlmostEqual(res["results"]["apparent_order_p"], 2.0, delta=0.05)
         self.assertTrue(res["passed"])
+
+
+class TestCaseAudit(unittest.TestCase):
+    def test_detects_missing_outlet_and_first_order(self) -> None:
+        sample = """
+        Solver: 3ddp
+        Model: SST k-omega
+        Boundary: velocity-inlet
+        Momentum   First Order Upwind
+        """
+        rep = case_audit.audit_fluent_summary(sample)
+        self.assertEqual(rep["overall_status"], "RED")
+        codes = {f["code"] for f in rep["findings"]}
+        self.assertIn("MISSING_OUTLET", codes)
+        self.assertIn("FIRST_ORDER_SCHEME", codes)
+
+
+class TestDOERunnerAndVizAndReport(unittest.TestCase):
+    def test_doe_plan_and_resume(self) -> None:
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            csv_p = root / "doe.csv"
+            csv_p.write_text("case_id,velocity_m_s\nc1,5.0\nc2,10.0\n", encoding="utf-8")
+            (root / "out" / "c1").mkdir(parents=True)
+            (root / "out" / "c1" / "summary.json").write_text(json.dumps({"completed": True}), encoding="utf-8")
+
+            cases = doe_runner.load_doe_table(csv_p)
+            plan = doe_runner.plan_doe_runs(cases, root / "out", resume=True)
+            self.assertTrue(plan[0]["skip"])
+            self.assertFalse(plan[1]["skip"])
+
+    def test_viz_plan_and_markdown_report(self) -> None:
+        plan = post_visualize.build_viz_plan(Path("demo.cas.h5"), field="pressure", plane="yz", with_vectors=True)
+        self.assertEqual(plan["creation_method"], "yz-plane")
+        self.assertIsNotNone(plan["vector_png"])
+
+        md = build_report.build_markdown_report(
+            title="Test Report",
+            mesh_check={"metrics": {"min_orthogonal_quality": 0.45}, "gate": {"passed": True}},
+            gci_report={"results": {"gci_fine_21_pct": 0.8}, "passed": True},
+        )
+        self.assertIn("Overall Verification Verdict", md)
+        self.assertIn("**PASS**", md)
 
 
 if __name__ == "__main__":

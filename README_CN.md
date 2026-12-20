@@ -17,9 +17,9 @@
 | :--- | :--- | :--- | :--- |
 | **前处理规划** | 按雷诺数与流动类型自动计算边界层首层高度 y1、总厚与建议层数 | 每个参数附带公式出处与显式假设，y+ 落入缓冲层（5–30）自动预警 | [mesh_plan.py](./ansys-fluent/scripts/mesh_plan.py) |
 | **网格质量门禁** | 自动探测本机 Fluent，无头执行网格导入与质量检查，支持多版本差值对比 | 刚性门禁：负体积 = 0、最小正交质量 >= 0.10、最大偏斜度 <= 0.90，不达标直接报失败 | [fluent_mesh_check.py](./ansys-fluent/scripts/fluent_mesh_check.py) |
-| **自动化求解** | PyFluent 参数化扫描、Watertight 网格一体化、TUI 无头批处理 | 禁用交互弹窗防卡死，自动保存防丢进度，内置 ANSYS 许可证红线（失败最多重试 1 次） | [pyfluent-automation.md](./ansys-fluent/references/pyfluent-automation.md) / [tui-journal-batch.md](./ansys-fluent/references/tui-journal-batch.md) |
+| **自动化求解与 DOE** | PyFluent 多工况参数扫描、Watertight 一体化、TUI 无头批处理与 Case 静态体检 | 断点续跑、红/黄/绿体检表、禁用弹窗防卡死、ANSYS 许可证红线（失败最多重试 1 次） | [doe_runner.py](./ansys-fluent/scripts/doe_runner.py) / [case_audit.py](./ansys-fluent/scripts/case_audit.py) |
 | **C 语言 UDF** | 常用宏选型、MPI 并行安全检查、Windows 内置 Clang 编译与挂钩 | 强制校验并行隔离与全局归约，内置多相流模型与相数前置防呆自检 | [udf-standards.md](./ansys-fluent/references/udf-standards.md) |
-| **后处理与验收** | 日志诊断、监测波动统计、无头收敛绘图、3D 可视化与 ASME GCI 网格无关性检验 | 残差 + 监测平稳 + 守恒性三要素联合验收，发散故障按 Fluent Doctor 矩阵定位 | [parse_fluent_qa.py](./ansys-fluent/scripts/parse_fluent_qa.py) / [plot_fluent_monitors.py](./ansys-fluent/scripts/plot_fluent_monitors.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
+| **后处理与验收报告** | 3D 截面云图/矢量自动出图、日志诊断、无头收敛绘图、ASME GCI 验证与一键报告汇总 | 残差 + 监测平稳 + 守恒性三要素联合验收，一键输出完整 Markdown 工程验收报告 | [post_visualize.py](./ansys-fluent/scripts/post_visualize.py) / [build_report.py](./ansys-fluent/scripts/build_report.py) / [gci_check.py](./ansys-fluent/scripts/gci_check.py) |
 
 ### 覆盖的物理场与前处理策略
 
@@ -54,9 +54,13 @@ ansys-fluent-skill/
     ├── scripts/
     │   ├── mesh_plan.py                   # 边界层与网格公式规划脚本
     │   ├── fluent_mesh_check.py           # Fluent 无头导入验收与版本对比
+    │   ├── case_audit.py                  # Fluent Case 红/黄/绿静态体检脚本
+    │   ├── doe_runner.py                  # 多工况 DOE 参数扫描与断点续跑
     │   ├── gci_check.py                   # ASME GCI 三网格无关性验证脚本
     │   ├── parse_fluent_qa.py             # 转录日志与监测文件 QA 解析
-    │   └── plot_fluent_monitors.py        # 残差与物理量监测无头绘图脚本
+    │   ├── plot_fluent_monitors.py        # 残差与物理量监测无头绘图脚本
+    │   ├── post_visualize.py              # PyVista 无头 3D 截面云图与矢量出图
+    │   └── build_report.py                # 一键汇总生成 Markdown 工程验收报告
     └── tests/
         └── test_fluent_skill.py           # 单元测试
 ```
