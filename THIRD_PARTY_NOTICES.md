@@ -21,9 +21,9 @@ All source code, scripts, unit tests, and documentation in this repository are o
 
 The empirical boundary-layer correlations in `ansys-fluent/scripts/mesh_plan.py` and engineering QA criteria in `ansys-fluent/references/` follow standard fluid mechanics literature and vendor documentation:
 
-1. **Blasius, H. (1908).** "Grenzschichten in Flüssigkeiten mit kleiner Reibung." *Zeitschrift für Mathematik und Physik*, 56, 1–37. (Laminar flat-plate skin friction $C_f = 0.664 / \sqrt{Re_L}$ and boundary-layer thickness $\delta = 4.91 L / \sqrt{Re_L}$.)
-2. **Schlichting, H. (1979).** *Boundary-Layer Theory* (7th ed.). McGraw-Hill, New York. (Turbulent flat-plate skin friction $C_f = (2 \log_{10} Re_L - 0.65)^{-2.3}$ and 1/7-power-law thickness $\delta = 0.37 L Re_L^{-0.2}$.)
-3. **Petukhov, B. S. (1970).** "Heat Transfer and Friction in Turbulent Pipe Flow with Variable Physical Properties." *Advances in Heat Transfer*, Vol. 6, pp. 503–564. Academic Press. (Smooth-pipe turbulent Darcy friction factor $f = (0.790 \ln Re_D - 1.64)^{-2}$, $C_f = f / 4$.)
+1. **Blasius, H. (1908).** "Grenzschichten in Flüssigkeiten mit kleiner Reibung." *Zeitschrift für Mathematik und Physik*, 56, 1–37. (Laminar flat-plate skin friction `Cf = 0.664 / sqrt(Re_L)` and boundary-layer thickness `delta = 4.91 * L / sqrt(Re_L)`.)
+2. **Schlichting, H. (1979).** *Boundary-Layer Theory* (7th ed.). McGraw-Hill, New York. (Turbulent flat-plate skin friction `Cf = (2 * log10(Re_L) - 0.65)^-2.3` and 1/7-power-law thickness `delta = 0.37 * L * Re_L^-0.2`.)
+3. **Petukhov, B. S. (1970).** "Heat Transfer and Friction in Turbulent Pipe Flow with Variable Physical Properties." *Advances in Heat Transfer*, Vol. 6, pp. 503–564. Academic Press. (Smooth-pipe turbulent Darcy friction factor `f = (0.790 * ln(Re_D) - 1.64)^-2`, `Cf = f / 4`.)
 4. **ANSYS, Inc.** *Ansys Fluent User's Guide* and *Ansys Fluent Customization Manual*. (Mesh quality definitions, TUI batch options, parallel UDF macros, and `sg_mphase.h` solver variables.)
 
 ---

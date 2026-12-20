@@ -39,7 +39,7 @@ description: >-
 
 | 任务类型 | 参考文档 |
 | :--- | :--- |
-| 前处理双引擎（PyFluent Watertight + Gmsh）、$y^+$ 公式规划、导入门禁与版本对比 | [meshing-and-gating.md](./references/meshing-and-gating.md) |
+| 前处理双引擎（PyFluent Watertight + Gmsh）、`y+` 公式规划、导入门禁与版本对比 | [meshing-and-gating.md](./references/meshing-and-gating.md) |
 | PyFluent 脚本、Watertight Meshing、参数化扫描、Python 后处理 | [pyfluent-automation.md](./references/pyfluent-automation.md) |
 | TUI Journal (`.jou`) 编写、无头防卡死设置、批处理求解与日志解析 | [tui-journal-batch.md](./references/tui-journal-batch.md) |
 | C UDF 编写、并行 MPI 安全检查、多相流校验与 Windows 编译挂钩 | [udf-standards.md](./references/udf-standards.md) |
@@ -49,10 +49,10 @@ description: >-
 ## 3. 标准 CFD 自动化执行流程
 
 1. **明确输入与公式规划（判据先行）**：
-   - 确认几何/网格格式（`.msh`/`.msh.h5`/`.cas.h5`/`.step`）、维度（`3ddp`）、稳态/瞬态及关键工程输出量（$\Delta P$、$T_{\max}$、$h$、$C_d$、扭矩等）。
+   - 确认几何/网格格式（`.msh`/`.msh.h5`/`.cas.h5`/`.step`）、维度（`3ddp`）、稳态/瞬态及关键工程输出量（`ΔP`、`Tmax`、`h`、`Cd`、扭矩等）。
    - 需要边界层估算时，先运行 [mesh_plan.py](./scripts/mesh_plan.py) 生成带公式出处和显式假设的 `mesh_plan.json`。
 2. **前置网格与物理审查（Pre-Solve Gate）**：
-   - 运行 [fluent_mesh_check.py](./scripts/fluent_mesh_check.py) 通过本机 Fluent R23 做无头导入校验（支持 `--compare` 输出版本差值）：负体积 = 0、最小正交质量 $\ge 0.10$、最大偏斜度 $\le 0.90$。**以 Fluent 实测读数为最终裁决，不达标如实报失败，严禁调阈值掩盖。**
+   - 运行 [fluent_mesh_check.py](./scripts/fluent_mesh_check.py) 通过本机 Fluent R23 做无头导入校验（支持 `--compare` 输出版本差值）：负体积 = 0、最小正交质量 >= 0.10、最大偏斜度 <= 0.90。**以 Fluent 实测读数为最终裁决，不达标如实报失败，严禁调阈值掩盖。**
    - **ANSYS 许可证红线**：许可启动报错最多重试 1 次，失败则原样贴出报错并停止，严禁改动本机 ANSYS 安装或 FlexLM 配置。
    - 检查对应物理场景推荐设置、多域拓扑（CHT `Coupled Wall` / 旋转机械 `Interface`）与监测器定义（见 `physics-qa-and-postproc.md`）。
 3. **无头安全执行**：

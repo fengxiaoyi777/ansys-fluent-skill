@@ -5,7 +5,7 @@
 [![CI](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxiaoyi777/ansys-fluent-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Ansys Fluent](https://img.shields.io/badge/Ansys%20Fluent-2023%20R1%2B-orange.svg)](#compatibility)
-[![Python](https://img.shields.io/badge/Python-3.10%20--%203.12-green.svg)](#quick-start)
+[![Python](https://img.shields.io/badge/Python-3.10%20--%203.12-green.svg)](#installation--quick-start)
 
 A structured, engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD automation, standardization, and verification. Designed around a **"Criteria -> Execution -> Verification"** workflow so AI agents do not just generate scripts fast—they enforce real mesh quality gates, formula-backed boundary layer planning, parallel-safe UDFs, and conservation checks.
 
@@ -13,8 +13,8 @@ A structured, engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD auto
 
 ## Key Features
 
-- **Formula-Backed Mesh & $y^+$ Planning (`scripts/mesh_plan.py`)**
-  - Computes Reynolds number, skin-friction correlation (Schlichting / Petukhov), wall shear stress, first-layer height $y_1$, boundary-layer thickness, and recommended prism layers with explicit formula citations and recorded assumptions (`mesh_plan.json`).
+- **Formula-Backed Mesh & `y+` Planning (`scripts/mesh_plan.py`)**
+  - Computes Reynolds number, skin-friction correlation (Schlichting / Petukhov), wall shear stress, first-layer height `y1`, boundary-layer thickness, and recommended prism layers with explicit formula citations and recorded assumptions (`mesh_plan.json`).
 - **Version-Agnostic Fluent Headless Mesh Gate (`scripts/fluent_mesh_check.py`)**
   - Auto-discovers `fluent.exe` via `AWP_ROOT*` environment variables.
   - Runs headless `/mesh/check` and `/mesh/quality`, enforcing strict gates (`Negative Volumes == 0`, `Min Orthogonal Quality >= 0.10`, `Max Skewness <= 0.90`)—never lowering thresholds to hide bad meshes.
@@ -22,7 +22,7 @@ A structured, engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD auto
 - **Transcript & Monitor QA Parser + Headless Plotter (`scripts/parse_fluent_qa.py`, `scripts/plot_fluent_monitors.py`)**
   - Scans `.trn` logs for divergence, floating-point exceptions, reversed flow, and net mass/heat flux balances, computes tail fluctuation statistics on `monitors.out`, and exports high-DPI PNG convergence/monitor plots via Matplotlib's headless `Agg` backend.
 - **Modular Engineering Playbooks (`references/`)**
-  - **Dual-Engine Meshing & Gating**: PyFluent Watertight Geometry (3D Poly-Hexcore + prism BL + Share Topology) + Gmsh (2D/2.5D), multi-domain topology checks, and Fast Pilot $y^+$ feedback loop.
+  - **Dual-Engine Meshing & Gating**: PyFluent Watertight Geometry (3D Poly-Hexcore + prism BL + Share Topology) + Gmsh (2D/2.5D), multi-domain topology checks, and Fast Pilot `y+` feedback loop.
   - **PyFluent Automation**: `ansys-fluent-core` session lifecycle (`try/finally`), Watertight meshing-to-solver workflow, and resumable DOE sweeps.
   - **Post-Processing & Visualization**: `pyfluent-visualization` headless 3D contours/vectors/XY plots, CGNS/CSV/PNG exports for ParaView, and pairing with Ansys's official `ansys/pyfluent-mcp`.
   - **TUI Journal Batching**: Non-interactive `/file/set-batch-options no yes no` header, autosave, steady/transient templates.
@@ -37,7 +37,12 @@ A structured, engineering-grade **AI Agent Skill** for **Ansys Fluent** CFD auto
 ansys-fluent-skill/
 ├── README.md                              # English homepage
 ├── README_CN.md                           # Chinese homepage (简体中文)
+├── CITATION.cff                           # GitHub citation metadata (CFF 1.2.0)
+├── THIRD_PARTY_NOTICES.md                 # Third-party attributions & formula references
+├── CONTRIBUTING.md                        # Contribution guidelines
+├── CHANGELOG.md                           # Version changelog
 ├── LICENSE                                # MIT License
+├── .github/workflows/ci.yml               # GitHub Actions CI matrix
 └── ansys-fluent/                          # Drop-in Skill directory
     ├── SKILL.md                           # Main agent orchestrator & routing rules
     ├── references/

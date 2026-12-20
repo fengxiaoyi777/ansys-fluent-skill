@@ -16,7 +16,7 @@
 ## 核心特性
 
 - **公式可追溯的边界层与网格规划（`scripts/mesh_plan.py`）**
-  - 按雷诺数与流动类型（外流平板 Schlichting / 内流管道 Petukhov）自动计算 $C_f$、$u_\tau$、首层网格高度 $y_1$、边界层厚度与建议棱柱层数；输出带**公式出处**与**显式工程假设**的 `mesh_plan.json`，并在 $y^+$ 落入缓冲层（5–30）时自动预警。
+  - 按雷诺数与流动类型（外流平板 Schlichting / 内流管道 Petukhov）自动计算壁面摩阻系数 `Cf`、摩擦速度 `uτ`、首层网格高度 `y1`、边界层厚度与建议棱柱层数；输出带**公式出处**与**显式工程假设**的 `mesh_plan.json`，并在 `y+` 落入缓冲层（5–30）时自动预警。
 - **版本无关的 Fluent 无头网格验收与版本对比（`scripts/fluent_mesh_check.py`）**
   - 自动通过 `AWP_ROOT*` 环境变量探测本机 Fluent，无头执行 `/mesh/check` 和 `/mesh/quality`。
   - 刚性门禁：`负体积 = 0`、`Min Orthogonal Quality >= 0.10`、`Max Skewness <= 0.90`；**以 Fluent 实测读数为最终裁决，不达标直接报失败，严禁调低阈值掩盖**。
@@ -24,11 +24,11 @@
 - **日志与监测器 QA 解析 + 无头自动出图（`scripts/parse_fluent_qa.py`、`scripts/plot_fluent_monitors.py`）**
   - 自动扫描 `.trn` 日志中的发散、浮点异常、出口回流、湍流黏度受限及质量/热量通量净值，统计 `monitors.out` 尾部波动率，并通过 Matplotlib 无头后端自动生成高分辨率残差与监测历程 PNG 图。
 - **模块化工程参考手册（`references/`，按需分层加载）**
-  - **双引擎前处理与验收**：3D 复杂几何/边界层/CHT 优先 **PyFluent Watertight Geometry**（Poly-Hexcore + 棱柱边界层 + 共享拓扑），2D/2.5D 规则几何支持 Gmsh；含多域拓扑检查与 **Fast Pilot $y^+$ 试算闭环**。
+  - **双引擎前处理与验收**：3D 复杂几何/边界层/CHT 优先 **PyFluent Watertight Geometry**（Poly-Hexcore + 棱柱边界层 + 共享拓扑），2D/2.5D 规则几何支持 Gmsh；含多域拓扑检查与 **Fast Pilot `y+` 试算闭环**。
   - **PyFluent 自动化**：`try/finally` 安全退出防占许可、Watertight 一体化与断点续跑 DOE 参数化扫描。
   - **后处理与 3D/2D 可视化**：集成 `pyfluent-visualization` 无头 3D 云图/矢量/XY 曲线、CGNS/CSV 导出给 ParaView，以及与 Ansys 官方 `ansys/pyfluent-mcp` 的协同配置。
   - **TUI Journal 批处理**：`/file/set-batch-options no yes no` 无头防卡死规范、自动保存与稳态/瞬态模板。
-  - **C UDF 工程规范**：常用宏选型、MPI 并行安全检查（`#if !RP_HOST`、`begin_c_loop_int`、`PRF_GRSUM1`）、多相流 `sg_mphase`/`mp_n` 前置防呆校验与 Windows 内置 Clang 编译。
+  - **C 语言 UDF 工程规范**：常用宏选型、MPI 并行安全检查（`#if !RP_HOST`、`begin_c_loop_int`、`PRF_GRSUM1`）、多相流 `sg_mphase` / `mp_n` 前置防呆校验与 Windows 内置 Clang 编译。
   - **全物理场 QA 清单**：常规内/外流、传热与共轭传热（CHT/辐射）、多相流/组分/燃烧、旋转机械与动网格（MRF/Sliding/Dynamic Mesh）。
 
 ---
@@ -39,7 +39,12 @@
 ansys-fluent-skill/
 ├── README.md                              # 英文主页
 ├── README_CN.md                           # 中文主页（当前页）
+├── CITATION.cff                           # GitHub 标准学术引用元数据
+├── THIRD_PARTY_NOTICES.md                 # 第三方开源声明与公式文献出处
+├── CONTRIBUTING.md                        # 贡献指南
+├── CHANGELOG.md                           # 版本变更日志
 ├── LICENSE                                # MIT 开源协议
+├── .github/workflows/ci.yml               # GitHub Actions 自动单测 CI
 └── ansys-fluent/                          # 可直接放入 Agent 的 Skill 目录
     ├── SKILL.md                           # 主入口与调度规范
     ├── references/
